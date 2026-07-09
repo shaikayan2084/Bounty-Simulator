@@ -1,0 +1,28 @@
+# --- Environment ---
+.env
+.env.local
+.env.production
+
+# --- Backend ---
+backend/venv/
+backend/__pycache__/
+backend/*.pyc
+backend/*.db
+backend/instance/
+
+# --- Frontend ---
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+*.log
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
