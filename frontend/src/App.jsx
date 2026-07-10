@@ -435,6 +435,7 @@ function Challenge() {
   const [recon, setRecon] = useState(null)
   const [completed, setCompleted] = useState(false)
   const [hackScreen, setHackScreen] = useState(null)
+  const submittedRef = useRef(false)
   const id = window.location.pathname.split('/').pop()
   const nav = useNavigate()
   const SimComponent = ch ? SIMULATORS[ch.category] : null
@@ -443,12 +444,22 @@ function Challenge() {
     api(`/challenges/${id}`).then(data => { setCh(data); if (data.recon_data) setRecon(JSON.parse(data.recon_data)) }).catch(() => nav('/missions'))
   }, [id])
 
-  const submitFlag = async (override) => {
+  const submitToBackend = async (flagValue) => {
     try {
-      const data = await api(`/challenges/${id}/submit`, { flag: override || flag })
-      setMsg(`✅ ${data.message} (+${data.xp_earned} XP)`)
-      setCompleted(true)
-    } catch (e) { setMsg(`❌ ${e.message}`) }
+      const data = await api(`/challenges/${id}/submit`, { flag: flagValue })
+      submittedRef.current = true
+      return data
+    } catch (e) {
+      setMsg(`❌ ${e.message}`)
+      return null
+    }
+  }
+
+  const doManualSubmit = async () => {
+    const data = await submitToBackend(flag)
+    if (data) {
+      setHackScreen({ flag, challengeName: ch.name, xp: data.xp_earned })
+    }
   }
 
   const handleExploit = (autoFlag) => {
@@ -456,9 +467,18 @@ function Challenge() {
     setHackScreen({ flag: autoFlag, challengeName: ch.name, xp: ch.xp_reward })
   }
 
-  const handleHackDone = () => {
+  const handleHackDone = async () => {
     setHackScreen(null)
-    submitFlag(flag)
+    if (!submittedRef.current) {
+      const data = await submitToBackend(flag)
+      if (data) {
+        setCompleted(true)
+        setMsg(`✅ ${data.message} (+${data.xp_earned} XP)`)
+      }
+    } else {
+      setCompleted(true)
+      setMsg('✅ Challenge completed!')
+    }
   }
 
   if (!ch) return <div className="loading">Loading...</div>
@@ -501,7 +521,7 @@ function Challenge() {
         <div className="flag-submit">
           <h3>🎯 Submit Flag</h3>
           <input placeholder="Enter flag (e.g., FLAG{...})" value={flag} onChange={e => setFlag(e.target.value)} disabled={completed} />
-          <button onClick={() => submitFlag()} disabled={completed || !flag}>Submit</button>
+          <button onClick={doManualSubmit} disabled={completed || !flag}>Submit</button>
           {msg && <div className="msg">{msg}</div>}
         </div>
 
