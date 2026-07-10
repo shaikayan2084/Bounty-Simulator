@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Routes, Route, Link, useNavigate, Navigate } from 'react-router-dom'
 
 const API = import.meta.env.VITE_API_URL || '/api'
@@ -338,6 +338,87 @@ function SimCSRF({ ch, onExploit }) {
   </div>
 }
 
+// --- Hacker Terminal Overlay ---
+function HackScreen({ flag, challengeName, xp, onDone }) {
+  const [lines, setLines] = useState([])
+  const [visible, setVisible] = useState(true)
+  const lineIndex = useRef(0)
+
+  const script = [
+    { text: '', delay: 400 },
+    { text: `root@kali ~ $ ./exploit --target "${challengeName}"`, delay: 60 },
+    { text: '', delay: 200 },
+    { text: '[+] Initializing exploit module...', delay: 40 },
+    { text: '[+] Scanning target vulnerabilities...', delay: 30 },
+    { text: '[!] WARNING: Intrusion detection system detected', delay: 50 },
+    { text: '[+] Bypassing firewall... OK', delay: 40 },
+    { text: '[+] Bypassing authentication...', delay: 60 },
+    { text: '[+] Injecting payload...', delay: 35 },
+  ]
+
+  useEffect(() => {
+    if (lineIndex.current >= script.length) return
+    const line = script[lineIndex.current]
+    const idx = lineIndex.current
+    let charPos = 0
+
+    const interval = setInterval(() => {
+      charPos++
+      setLines(prev => {
+        const copy = [...prev]
+        copy[idx] = line.text.substring(0, charPos)
+        return copy
+      })
+      if (charPos >= line.text.length) {
+        clearInterval(interval)
+        lineIndex.current++
+        if (idx === script.length - 1) {
+          setTimeout(() => {
+            setLines(prev => [...prev,
+              '',
+              '  ╔═══════════════════════════════════════╗',
+              '  ║          ACCESS GRANTED              ║',
+              `  ║  FLAG: ${flag.padEnd(29)}║`,
+              '  ║                                      ║',
+              `  ║  +${xp} XP earned                     ║`,
+              '  ╚═══════════════════════════════════════╝',
+              '',
+              'root@kali ~ $ █',
+            ])
+            setTimeout(() => {
+              setVisible(false)
+              onDone()
+            }, 2500)
+          }, 500)
+        }
+      }
+    }, line.delay)
+    return () => clearInterval(interval)
+  }, [])
+
+  if (!visible) return null
+
+  return (
+    <div className="hack-overlay">
+      <div className="hack-terminal">
+        <div className="hack-terminal-header">
+          <span className="hack-terminal-dot red" />
+          <span className="hack-terminal-dot yellow" />
+          <span className="hack-terminal-dot green" />
+          <span className="hack-terminal-title">root@kali: ~</span>
+        </div>
+        <div className="hack-terminal-body">
+          {lines.map((l, i) => (
+            <div key={i} className={`hack-line ${l.includes('FLAG:') ? 'hack-flag' : ''} ${l.includes('ACCESS GRANTED') ? 'hack-success' : ''} ${l.includes('WARNING') ? 'hack-warn' : ''} ${l.includes('root@kali') ? 'hack-prompt' : ''}`}>
+              {l}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const SIMULATORS = {
   sql_injection: SimSQLI, xss: SimXSS, idor: SimIDOR,
   weak_password: SimWeakPassword, directory_discovery: SimDirectory,
@@ -353,6 +434,7 @@ function Challenge() {
   const [showSolution, setShowSolution] = useState(false)
   const [recon, setRecon] = useState(null)
   const [completed, setCompleted] = useState(false)
+  const [hackScreen, setHackScreen] = useState(null)
   const id = window.location.pathname.split('/').pop()
   const nav = useNavigate()
   const SimComponent = ch ? SIMULATORS[ch.category] : null
@@ -371,7 +453,12 @@ function Challenge() {
 
   const handleExploit = (autoFlag) => {
     setFlag(autoFlag)
-    setTimeout(() => submitFlag(autoFlag), 300)
+    setHackScreen({ flag: autoFlag, challengeName: ch.name, xp: ch.xp_reward })
+  }
+
+  const handleHackDone = () => {
+    setHackScreen(null)
+    submitFlag(flag)
   }
 
   if (!ch) return <div className="loading">Loading...</div>
@@ -438,6 +525,14 @@ function Challenge() {
           <p>{ch.learning}</p>
         </div>
       </div>
+      {hackScreen && (
+        <HackScreen
+          flag={hackScreen.flag}
+          challengeName={hackScreen.challengeName}
+          xp={hackScreen.xp}
+          onDone={handleHackDone}
+        />
+      )}
     </div>
   )
 }
