@@ -109,4 +109,37 @@ pre { background: #0a0a0f; padding: 8px; border-radius: 6px; overflow-x: auto; m
 .ch-form button { background: #00d4aa; color: #0a0a0f; border: none; padding: 10px; border-radius: 6px; font-weight: 700; cursor: pointer; }
 .btn-danger { margin-top: 12px; padding: 8px 16px; background: #5a2020; border: 1px solid #8a3030; color: #ff6b6b; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
 
+/* Simulation Components */
+.sim-section { background: #0d1a1a; border: 1px solid #0d3a3a; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.sim-section h3 { color: #00d4aa; margin-bottom: 12px; }
+.sim-box { background: #0f0f18; border: 1px solid #1a3a3a; border-radius: 10px; padding: 20px; }
+.sim-box h3 { color: #ddd; margin-bottom: 4px; }
+.sim-desc { color: #888; font-size: 0.85rem; margin-bottom: 12px; line-height: 1.5; }
+.sim-box input, .sim-box textarea { display: block; width: 100%; padding: 10px 14px; margin-bottom: 10px; background: #1a1a24; border: 1px solid #2a3a3a; border-radius: 6px; color: #fff; font-size: 0.9rem; }
+.sim-box input:focus, .sim-box textarea:focus { outline: none; border-color: #00d4aa; }
+.sim-box button { padding: 10px 20px; background: #00d4aa; color: #0a0a0f; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+.sim-box button:disabled { opacity: 0.5; cursor: default; }
+.sim-box button:hover:not(:disabled) { background: #00ffcc; }
+.sim-result { padding: 12px; border-radius: 8px; margin-top: 8px; font-size: 0.9rem; }
+.sim-result.success { background: #0a2a1a; border: 1px solid #00d4aa44; color: #88ddaa; }
+.sim-result.error { background: #2a1010; border: 1px solid #5a2020; color: #ff6b6b; }
+.sim-check { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; background: #00d4aa; color: #0a0a0f; border-radius: 50%; font-weight: 700; margin-right: 8px; }
+.sim-result p { margin: 4px 0; }
+.sim-tip { color: #ffcc44; font-size: 0.85rem; margin-top: 8px; }
+.sim-detail { color: #888; font-size: 0.83rem; }
+.sql-display { background: #0a0a0f; color: #ff8844; padding: 8px; border-radius: 4px; font-family: monospace; font-size: 0.83rem; margin-top: 8px; }
+.rendered-comment { background: #1a1a24; padding: 10px; border-radius: 6px; margin-top: 8px; border: 1px solid #2a3a3a; }
+.patient-data pre { margin-top: 8px; }
+.dir-contents { margin-top: 8px; }
+.dir-contents ul { list-style: none; padding: 8px; background: #0a0a0f; border-radius: 4px; }
+.dir-contents li { padding: 4px 8px; font-family: monospace; color: #44ddff; }
+.dir-prefix { color: #666; font-size: 1.2rem; margin-right: -30px; z-index: 1; padding: 10px 0; }
+.sim-dir-controls { display: flex; align-items: center; gap: 8px; }
+.sim-dir-controls input { flex: 1; }
+.sim-idor-controls { display: flex; gap: 8px; }
+.sim-idor-controls input { flex: 1; width: auto; }
+.sim-jwt-actions { display: flex; gap: 8px; align-items: center; }
+.sim-jwt-actions button { margin-bottom: 0; }
+.jwt-decoded { margin-top: 8px; }
+
 @media (max-width: 768px) { .admin-grid { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .challenge-grid { grid-template-columns: 1fr; } .auth-card { width: 90%; } }

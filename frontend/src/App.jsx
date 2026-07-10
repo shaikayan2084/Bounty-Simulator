@@ -37,7 +37,6 @@ function Login() {
         <input type="password" placeholder="Password" value={p} onChange={e => setP(e.target.value)} />
         <button onClick={submit}>Login</button>
         <p>No account? <Link to="/register">Register</Link></p>
-        <p className="demo">Demo: admin / admin123</p>
       </div>
     </div>
   )
@@ -156,6 +155,195 @@ function Missions() {
   )
 }
 
+// --- Interactive Challenge Simulators ---
+
+function SimSQLI({ ch, onExploit }) {
+  const [u, setU] = useState(''); const [p, setP] = useState(''); const [res, setRes] = useState(null); const [loading, setLoading] = useState(false)
+  const go = async () => {
+    setLoading(true); setRes(null)
+    try { const r = await api('/simulate', { challenge_id: ch.id, action: { username: u, password: p } }); setRes(r); if (r.auto_flag) onExploit(r.auto_flag) }
+    catch (e) { setRes({ success: false, message: e.message }) }
+    finally { setLoading(false) }
+  }
+  return <div className="sim-box"><h3>🔐 Secure Bank Login</h3>
+    <input placeholder="Username" value={u} onChange={e => setU(e.target.value)} />
+    <input type="password" placeholder="Password" value={p} onChange={e => setP(e.target.value)} />
+    <button onClick={go} disabled={loading}>{loading ? 'Connecting...' : 'Login'}</button>
+    {res && <div className={`sim-result ${res.success ? 'success' : 'error'}`}>
+      {res.success && <span className="sim-check">✓</span>}
+      <p>{res.message}</p>
+      {res.sql && <pre className="sql-display">{res.sql}</pre>}
+      {!res.success && <p className="sim-tip">💡 Tip: Try SQL injection in the username field</p>}
+    </div>}
+  </div>
+}
+
+function SimXSS({ ch, onExploit }) {
+  const [comment, setComment] = useState(''); const [res, setRes] = useState(null); const [loading, setLoading] = useState(false)
+  const go = async () => {
+    setLoading(true); setRes(null)
+    try { const r = await api('/simulate', { challenge_id: ch.id, action: { comment } }); setRes(r); if (r.auto_flag) onExploit(r.auto_flag) }
+    catch (e) { setRes({ success: false, message: e.message }) }
+    finally { setLoading(false) }
+  }
+  return <div className="sim-box"><h3>💬 SocialNet Comment Section</h3>
+    <textarea placeholder="Write a comment..." value={comment} onChange={e => setComment(e.target.value)} rows={3} />
+    <button onClick={go} disabled={loading}>{loading ? 'Posting...' : 'Post Comment'}</button>
+    {res && <div className={`sim-result ${res.success ? 'success' : 'error'}`}>
+      {res.success && <span className="sim-check">✓</span>}
+      <p>{res.message}</p>
+      {res.rendered && <div className="rendered-comment" dangerouslySetInnerHTML={{ __html: res.rendered }} />}
+      {!res.success && <p className="sim-tip">💡 Tip: Try &lt;script&gt;alert('XSS')&lt;/script&gt;</p>}
+    </div>}
+  </div>
+}
+
+function SimIDOR({ ch, onExploit }) {
+  const [pid, setPid] = useState(''); const [res, setRes] = useState(null); const [loading, setLoading] = useState(false)
+  const go = async () => {
+    setLoading(true); setRes(null)
+    try { const r = await api('/simulate', { challenge_id: ch.id, action: { patient_id: Number(pid) } }); setRes(r); if (r.auto_flag) onExploit(r.auto_flag) }
+    catch (e) { setRes({ success: false, message: e.message }) }
+    finally { setLoading(false) }
+  }
+  return <div className="sim-box"><h3>🏥 HealthCare Plus Patient Records</h3>
+    <p className="sim-desc">Your patient ID is 42. Try accessing other patients' records.</p>
+    <div className="sim-idor-controls">
+      <input type="number" placeholder="Patient ID" value={pid} onChange={e => setPid(e.target.value)} min={1} />
+      <button onClick={go} disabled={loading}>{loading ? 'Fetching...' : 'View Record'}</button>
+    </div>
+    {res && <div className={`sim-result ${res.success ? 'success' : 'error'}`}>
+      {res.success && <span className="sim-check">✓</span>}
+      <p>{res.message}</p>
+      {res.patient && <div className="patient-data"><pre>{JSON.stringify(res.patient, null, 2)}</pre></div>}
+      {!res.success && <p className="sim-tip">💡 Tip: Try IDs higher than 100</p>}
+    </div>}
+  </div>
+}
+
+function SimWeakPassword({ ch, onExploit }) {
+  const [u, setU] = useState(''); const [p, setP] = useState(''); const [res, setRes] = useState(null); const [loading, setLoading] = useState(false)
+  const go = async () => {
+    setLoading(true); setRes(null)
+    try { const r = await api('/simulate', { challenge_id: ch.id, action: { username: u, password: p } }); setRes(r); if (r.auto_flag) onExploit(r.auto_flag) }
+    catch (e) { setRes({ success: false, message: e.message }) }
+    finally { setLoading(false) }
+  }
+  return <div className="sim-box"><h3>🔑 CorpNet Systems Employee Login</h3>
+    <p className="sim-desc">Recon found usernames: john, jane, admin. One uses a very weak password.</p>
+    <input placeholder="Username" value={u} onChange={e => setU(e.target.value)} />
+    <input type="password" placeholder="Password" value={p} onChange={e => setP(e.target.value)} />
+    <button onClick={go} disabled={loading}>{loading ? 'Authenticating...' : 'Login'}</button>
+    {res && <div className={`sim-result ${res.success ? 'success' : 'error'}`}>
+      {res.success && <span className="sim-check">✓</span>}
+      <p>{res.message}</p>
+      {!res.success && <p className="sim-tip">💡 Tip: Try 'john' with a common password</p>}
+    </div>}
+  </div>
+}
+
+function SimDirectory({ ch, onExploit }) {
+  const [path, setPath] = useState(''); const [res, setRes] = useState(null); const [loading, setLoading] = useState(false)
+  const go = async () => {
+    setLoading(true); setRes(null)
+    try { const r = await api('/simulate', { challenge_id: ch.id, action: { path } }); setRes(r); if (r.auto_flag) onExploit(r.auto_flag) }
+    catch (e) { setRes({ success: false, message: e.message }) }
+    finally { setLoading(false) }
+  }
+  return <div className="sim-box"><h3>📁 OnlineShop Directory Browser</h3>
+    <p className="sim-desc">robots.txt reveals disallowed paths: /admin, /backup, /config</p>
+    <div className="sim-dir-controls">
+      <span className="dir-prefix">/</span>
+      <input placeholder="path (e.g. backup)" value={path} onChange={e => setPath(e.target.value)} />
+      <button onClick={go} disabled={loading}>{loading ? 'Browsing...' : 'Browse'}</button>
+    </div>
+    {res && <div className={`sim-result ${res.success ? 'success' : 'error'}`}>
+      {res.success && <span className="sim-check">✓</span>}
+      <p>{res.message}</p>
+      {res.contents && <div className="dir-contents"><strong>Directory contents:</strong><ul>{res.contents.map((f, i) => <li key={i}>{f}</li>)}</ul></div>}
+      {!res.success && <p className="sim-tip">💡 Tip: Check robots.txt — try /backup</p>}
+    </div>}
+  </div>
+}
+
+function SimJWT({ ch, onExploit }) {
+  const [token, setToken] = useState(''); const [res, setRes] = useState(null); const [loading, setLoading] = useState(false)
+  const go = async () => {
+    setLoading(true); setRes(null)
+    try { const r = await api('/simulate', { challenge_id: ch.id, action: { token } }); setRes(r); if (r.auto_flag) onExploit(r.auto_flag) }
+    catch (e) { setRes({ success: false, message: e.message }) }
+    finally { setLoading(false) }
+  }
+  const encodeBase64 = (obj) => btoa(JSON.stringify(obj)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
+  const genJWT = () => {
+    const h = encodeBase64({"alg":"none"})
+    const p = encodeBase64({"sub":"admin"})
+    setToken(`${h}.${p}.`)
+  }
+  return <div className="sim-box"><h3>🪙 APIGateway JWT Forge</h3>
+    <p className="sim-desc">The API uses JWT authentication. Forge a token to access admin endpoints.</p>
+    <textarea placeholder="Paste your JWT here..." value={token} onChange={e => setToken(e.target.value)} rows={2} />
+    <div className="sim-jwt-actions">
+      <button className="btn-small" onClick={genJWT}>Generate alg:none Token</button>
+      <button onClick={go} disabled={loading}>{loading ? 'Verifying...' : 'Send Token'}</button>
+    </div>
+    {res && <div className={`sim-result ${res.success ? 'success' : 'error'}`}>
+      {res.success && <span className="sim-check">✓</span>}
+      <p>{res.message}</p>
+      {res.decoded && <pre className="jwt-decoded">{JSON.stringify(res.decoded, null, 2)}</pre>}
+      {!res.success && <p className="sim-tip">💡 Tip: Click "Generate" and send the token</p>}
+    </div>}
+  </div>
+}
+
+function SimFileUpload({ ch, onExploit }) {
+  const [filename, setFilename] = useState(''); const [res, setRes] = useState(null); const [loading, setLoading] = useState(false)
+  const go = async () => {
+    setLoading(true); setRes(null)
+    try { const r = await api('/simulate', { challenge_id: ch.id, action: { filename } }); setRes(r); if (r.auto_flag) onExploit(r.auto_flag) }
+    catch (e) { setRes({ success: false, message: e.message }) }
+    finally { setLoading(false) }
+  }
+  return <div className="sim-box"><h3>📤 CloudStorage Pro File Upload</h3>
+    <p className="sim-desc">Upload a file to the server. Only certain extensions are allowed.</p>
+    <input placeholder="Filename (e.g. shell.php.jpg)" value={filename} onChange={e => setFilename(e.target.value)} />
+    <button onClick={go} disabled={loading}>{loading ? 'Uploading...' : 'Upload'}</button>
+    {res && <div className={`sim-result ${res.success ? 'success' : 'error'}`}>
+      {res.success && <span className="sim-check">✓</span>}
+      <p>{res.message}</p>
+      {!res.success && <p className="sim-tip">💡 Tip: Try double extension like shell.php.jpg</p>}
+    </div>}
+  </div>
+}
+
+function SimCSRF({ ch, onExploit }) {
+  const [origin, setOrigin] = useState('https://evil.com'); const [email, setEmail] = useState('attacker@evil.com'); const [res, setRes] = useState(null); const [loading, setLoading] = useState(false)
+  const go = async () => {
+    setLoading(true); setRes(null)
+    try { const r = await api('/simulate', { challenge_id: ch.id, action: { origin, email } }); setRes(r); if (r.auto_flag) onExploit(r.auto_flag) }
+    catch (e) { setRes({ success: false, message: e.message }) }
+    finally { setLoading(false) }
+  }
+  return <div className="sim-box"><h3>📧 EmailService Inc - CSRF Attack</h3>
+    <p className="sim-desc">Craft a cross-origin request to change the admin's email.</p>
+    <input placeholder="Origin" value={origin} onChange={e => setOrigin(e.target.value)} />
+    <input placeholder="New Email" value={email} onChange={e => setEmail(e.target.value)} />
+    <button onClick={go} disabled={loading}>{loading ? 'Sending...' : 'Send Forged Request'}</button>
+    {res && <div className={`sim-result ${res.success ? 'success' : 'error'}`}>
+      {res.success && <span className="sim-check">✓</span>}
+      <p>{res.message}</p>
+      {res.origin_detected && <p className="sim-detail">Origin detected: {res.origin_detected}</p>}
+      {!res.success && <p className="sim-tip">💡 Tip: Use a different origin (e.g. https://evil.com)</p>}
+    </div>}
+  </div>
+}
+
+const SIMULATORS = {
+  sql_injection: SimSQLI, xss: SimXSS, idor: SimIDOR,
+  weak_password: SimWeakPassword, directory_discovery: SimDirectory,
+  jwt: SimJWT, file_upload: SimFileUpload, csrf: SimCSRF,
+}
+
 // --- Challenge Detail ---
 function Challenge() {
   const [ch, setCh] = useState(null)
@@ -167,17 +355,23 @@ function Challenge() {
   const [completed, setCompleted] = useState(false)
   const id = window.location.pathname.split('/').pop()
   const nav = useNavigate()
+  const SimComponent = ch ? SIMULATORS[ch.category] : null
 
   useEffect(() => {
     api(`/challenges/${id}`).then(data => { setCh(data); if (data.recon_data) setRecon(JSON.parse(data.recon_data)) }).catch(() => nav('/missions'))
   }, [id])
 
-  const submitFlag = async () => {
+  const submitFlag = async (override) => {
     try {
-      const data = await api(`/challenges/${id}/submit`, { flag })
+      const data = await api(`/challenges/${id}/submit`, { flag: override || flag })
       setMsg(`✅ ${data.message} (+${data.xp_earned} XP)`)
       setCompleted(true)
     } catch (e) { setMsg(`❌ ${e.message}`) }
+  }
+
+  const handleExploit = (autoFlag) => {
+    setFlag(autoFlag)
+    setTimeout(() => submitFlag(autoFlag), 300)
   }
 
   if (!ch) return <div className="loading">Loading...</div>
@@ -210,10 +404,17 @@ function Challenge() {
           </div>
         )}
 
+        {SimComponent && !completed && (
+          <div className="sim-section">
+            <h3>🎮 Interactive Simulation</h3>
+            <SimComponent ch={ch} onExploit={handleExploit} />
+          </div>
+        )}
+
         <div className="flag-submit">
           <h3>🎯 Submit Flag</h3>
           <input placeholder="Enter flag (e.g., FLAG{...})" value={flag} onChange={e => setFlag(e.target.value)} disabled={completed} />
-          <button onClick={submitFlag} disabled={completed}>Submit</button>
+          <button onClick={() => submitFlag()} disabled={completed || !flag}>Submit</button>
           {msg && <div className="msg">{msg}</div>}
         </div>
 
