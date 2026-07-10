@@ -14,13 +14,12 @@
 
 | Service | URL | Tech |
 |---------|-----|------|
-| **Frontend** | [https://frontend-gamma-opal-44.vercel.app](https://frontend-gamma-opal-44.vercel.app) | React + Vite |
-| **Backend API** | [https://bounty-simulator-api.vercel.app](https://bounty-simulator-api.vercel.app) | Flask + SQLite |
+| **All-in-One App** | [https://bounty-simulator.vercel.app](https://bounty-simulator.vercel.app) | Flask + React + Vite |
 | **GitHub** | [https://github.com/shaikayan2084/Bounty-Simulator](https://github.com/shaikayan2084/Bounty-Simulator) | Source code |
 
 **Demo Login:** `admin` / `admin123`
 
-> Just visit the frontend URL above — no setup required. Start hacking immediately.
+> Just visit the URL above — no setup required. Start hacking immediately.
 
 ---
 
@@ -117,6 +116,13 @@ bug-bounty-simulator/
 │   ├── package.json
 │   └── vite.config.js          # Dev proxy /api → localhost:8000
 │
+├── all-in-one/                 # Combined Vercel deployment
+│   ├── api/index.py            # Flask app (Python serverless function)
+│   ├── api/lib/                # Models, auth, database, seed
+│   ├── public/                 # Built React frontend
+│   └── vercel.json             # Routes /api/* → Python, /* → index.html
+│
+├── render.yaml                 # Alternative Render deployment config
 ├── README.md                   # ← You are here
 ├── LICENSE                     # MIT — free for everyone
 └── .gitignore                  # Excludes .env, node_modules, __pycache__, *.db
@@ -128,7 +134,7 @@ bug-bounty-simulator/
 
 ### Live Demo (No Setup Required)
 
-Visit **[https://frontend-gamma-opal-44.vercel.app](https://frontend-gamma-opal-44.vercel.app)**  
+Visit **[https://bounty-simulator.vercel.app](https://bounty-simulator.vercel.app)**  
 Login with `admin` / `admin123`
 
 ### Local Development
@@ -190,23 +196,37 @@ http://localhost:3000
 
 ## 🌐 Deployment
 
-### Frontend (Vercel / Netlify)
-```bash
-cd frontend
-npm run build          # Produces dist/ folder
-```
-Deploy `dist/` to Vercel, Netlify, or any static host.
+### Option 1: All-in-One Vercel (current live setup)
 
-### Backend (Render / Railway / Fly.io)
+The frontend and API are served from the same domain — no CORS issues.
+
 ```bash
-cd backend
+cd all-in-one
+vercel --prod
 ```
+
+The `all-in-one/` folder contains:
+- `api/index.py` — Flask app (routes at `/api/*`)
+- `public/` — Built frontend (served at all other paths)
+- `vercel.json` — Routes config
+
+### Option 2: Render (separate services)
+
+```bash
+# Deploy API + frontend separately
+render.yaml            # Configured for Render deployment
+```
+
 Set environment variables on your hosting platform:
 ```
 SECRET_KEY=your_secret_key_here
 ```
 
 **Important:** Set `VITE_API_URL` on your frontend host to point to your deployed backend URL.
+
+### Option 3: Local Development
+
+See Quick Start above.
 
 ---
 
