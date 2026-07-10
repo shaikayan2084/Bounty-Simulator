@@ -26,3 +26,9 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# --- Vercel ---
+.vercel/
+
+# --- Vercel Backend Project ---
+api-backend/.gitignore

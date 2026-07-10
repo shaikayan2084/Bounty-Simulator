@@ -10,6 +10,20 @@
 
 ---
 
+## 🔗 Live Demo
+
+| Service | URL | Tech |
+|---------|-----|------|
+| **Frontend** | [https://frontend-gamma-opal-44.vercel.app](https://frontend-gamma-opal-44.vercel.app) | React + Vite |
+| **Backend API** | [https://bounty-simulator-api.vercel.app](https://bounty-simulator-api.vercel.app) | Flask + SQLite |
+| **GitHub** | [https://github.com/shaikayan2084/Bounty-Simulator](https://github.com/shaikayan2084/Bounty-Simulator) | Source code |
+
+**Demo Login:** `admin` / `admin123`
+
+> Just visit the frontend URL above — no setup required. Start hacking immediately.
+
+---
+
 ## 🌟 Features
 
 ### 🎯 8 Real Vulnerability Challenges
@@ -111,6 +125,13 @@ bug-bounty-simulator/
 ---
 
 ## 🚀 Quick Start
+
+### Live Demo (No Setup Required)
+
+Visit **[https://frontend-gamma-opal-44.vercel.app](https://frontend-gamma-opal-44.vercel.app)**  
+Login with `admin` / `admin123`
+
+### Local Development
 
 ### Prerequisites
 - Python 3.10+

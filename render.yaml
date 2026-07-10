@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: bounty-simulator-api
+    env: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && gunicorn main:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bounty-simulator-db
+          property: connectionString
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+
+  - type: web
+    name: bounty-simulator-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://bounty-simulator-api.onrender.com
+
+databases:
+  - name: bounty-simulator-db
+    databaseName: bugbounty
+    plan: free

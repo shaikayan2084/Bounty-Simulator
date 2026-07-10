@@ -1,11 +1,12 @@
-from flask import Flask, request, jsonify
+import os
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-from database import db
+from database import db, DATABASE_URL
 from models import User, Challenge, Progress, Badge
 from auth import hash_password, verify_password, create_token, token_required
 
-app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///bugbounty.db"
+app = Flask(__name__, static_folder="../frontend/dist", static_url_path="")
+app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 CORS(app)
 
@@ -180,5 +181,15 @@ def reset_scores(payload):
     return jsonify({"message": "Scores reset"})
 
 
+@app.route("/")
+@app.route("/<path:path>")
+def serve_frontend(path=""):
+    if path and os.path.exists(os.path.join(app.static_folder, path)):
+        return send_from_directory(app.static_folder, path)
+    return send_from_directory(app.static_folder, "index.html")
+
+
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8000, debug=True)
+    port = int(os.environ.get("PORT", 8000))
+    debug = os.environ.get("FLASK_ENV") == "development"
+    app.run(host="0.0.0.0", port=port, debug=debug)

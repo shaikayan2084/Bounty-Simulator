@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Routes, Route, Link, useNavigate, Navigate } from 'react-router-dom'
 
-const API = '/api'
+const API = import.meta.env.VITE_API_URL || '/api'
 
 function getToken() { return localStorage.getItem('token') }
 function getHeaders() { return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` } }
